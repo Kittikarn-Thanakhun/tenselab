@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 const navLinks = [
   { href: "/detective", label: "นักสืบ V2/V3" },
   { href: "/builder", label: "เรียงประโยค" },
+  { href: "/vocabulary", label: "ฝึกคำศัพท์" },
   { href: "/guide", label: "สรุปสูตร" },
   { href: "/progress", label: "สถิติ" },
 ];
@@ -37,7 +38,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
       <nav
-        className="mx-auto flex h-15 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6"
+        className="mx-auto flex h-15 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6 lg:gap-4"
         aria-label="เมนูนำทางหลัก"
       >
         {/* Brand */}
@@ -53,8 +54,8 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop Nav — 4 clean text links */}
-        <div className="hidden items-center gap-1 md:flex">
+        {/* Desktop Nav — 5 clean text links */}
+        <div className="hidden items-center gap-0.5 md:flex lg:gap-1">
           {navLinks.map((link) => {
             const active = pathname.startsWith(link.href);
             return (
@@ -62,7 +63,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-semibold whitespace-nowrap transition",
+                  "inline-flex h-9 items-center rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap transition lg:px-3.5 lg:text-sm",
                   active
                     ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
                     : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white",
@@ -126,7 +127,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="hidden h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline-flex dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="hidden h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold whitespace-nowrap text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline-flex lg:px-3 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               <UserRound size={15} />
               <span>เข้าสู่ระบบ</span>

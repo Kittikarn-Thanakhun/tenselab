@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  BookA,
   CheckCircle2,
   Cloud,
   CloudAlert,
@@ -14,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useProgress } from "@/hooks/useProgress";
+import { useVocabularyStore } from "@/hooks/useVocabularyStore";
 import { DAILY_GOAL_OPTIONS } from "@/lib/schemas";
 import {
   getTense,
@@ -41,8 +43,19 @@ export default function ProgressPage() {
     weakestTense,
     clearProgress,
   } = useProgress();
+  const {
+    customWords,
+    allWords,
+    stats: vocabStats,
+    clearVocabStats,
+  } = useVocabularyStore();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmVocabResetOpen, setConfirmVocabResetOpen] = useState(false);
   const [groupFilter, setGroupFilter] = useState<ProgressFilter>("All");
+
+  const vocabAccuracy = vocabStats.totalAttempts
+    ? Math.round((vocabStats.totalCorrect / vocabStats.totalAttempts) * 100)
+    : 0;
 
   const correct = attempts.filter((item) => item.isCorrect).length;
   const accuracy = attempts.length
@@ -444,6 +457,116 @@ export default function ProgressPage() {
         onConfirm={async () => {
           setConfirmOpen(false);
           await clearProgress();
+        }}
+      />
+
+      {/* Vocabulary Mode Stats Card (Local Storage) */}
+      <section className="surface-card mt-6 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
+              <BookA size={18} />
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                สถิติฝึกคำศัพท์
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                บันทึกในเครื่อง · คลังทั้งหมด {allWords.length} คำ
+                {customWords.length > 0
+                  ? ` (คำที่คุณเพิ่มเอง ${customWords.length} คำ)`
+                  : ""}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {vocabStats.wrongWordIds.length > 0 && (
+              <Link
+                href="/vocabulary?mode=mistakes"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 text-xs font-bold text-white transition hover:bg-amber-600"
+              >
+                ทวนคำที่ยังไม่แม่น ({vocabStats.wrongWordIds.length})
+              </Link>
+            )}
+            <Link
+              href="/vocabulary"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-bold text-white transition hover:bg-indigo-700"
+            >
+              ฝึกคำศัพท์
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="surface-subtle rounded-xl p-3.5">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              ความแม่นยำคำศัพท์
+            </span>
+            <strong className="mt-1 block font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+              {vocabStats.totalAttempts > 0 ? `${vocabAccuracy}%` : "–"}
+            </strong>
+          </div>
+
+          <div className="surface-subtle rounded-xl p-3.5">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              ฝึกไปแล้ว
+            </span>
+            <strong className="mt-1 block font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+              {vocabStats.totalAttempts}
+            </strong>
+            <span className="text-[11px] text-slate-400">
+              ตอบถูก {vocabStats.totalCorrect} ครั้ง
+            </span>
+          </div>
+
+          <div className="surface-subtle rounded-xl p-3.5">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              จำได้แล้ว
+            </span>
+            <strong className="mt-1 block font-display text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
+              {vocabStats.masteredWordIds.length}
+            </strong>
+            <span className="text-[11px] text-slate-400">คำ</span>
+          </div>
+
+          <div className="surface-subtle rounded-xl p-3.5">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              รอทบทวน
+            </span>
+            <strong className="mt-1 block font-display text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+              {vocabStats.wrongWordIds.length}
+            </strong>
+            <span className="text-[11px] text-slate-400">คำ</span>
+          </div>
+        </div>
+
+        {vocabStats.totalAttempts > 0 && (
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setConfirmVocabResetOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-400 transition hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400"
+            >
+              <Trash2 size={13} />
+              ล้างสถิติคำศัพท์
+            </button>
+          </div>
+        )}
+      </section>
+
+      <ConfirmDialog
+        open={confirmVocabResetOpen}
+        danger
+        title="ล้างสถิติฝึกคำศัพท์?"
+        description="สถิติความแม่นยำ คำที่จำได้แล้ว และคำที่รอทบทวนจะถูกรีเซ็ต (คำศัพท์ที่คุณเพิ่มไว้เองจะยังคงอยู่)"
+        confirmLabel="ยืนยันการล้างสถิติ"
+        cancelLabel="ยกเลิก"
+        onCancel={() => setConfirmVocabResetOpen(false)}
+        onConfirm={() => {
+          setConfirmVocabResetOpen(false);
+          clearVocabStats();
         }}
       />
     </div>

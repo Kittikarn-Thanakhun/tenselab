@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Languages,
   Lightbulb,
   XCircle,
 } from "lucide-react";
@@ -28,6 +29,24 @@ import { SpeakButton } from "./SpeakButton";
 import { SessionResultItem, SessionSummary } from "./SessionSummary";
 
 const VERB_FORMS: VerbForm[] = ["V1", "V2", "V3", "V-ing"];
+const TRANSLATION_STORAGE_KEY = "tenselab-detective-show-translation";
+
+function readStoredTranslationPref(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(TRANSLATION_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function saveTranslationPref(show: boolean): void {
+  try {
+    localStorage.setItem(TRANSLATION_STORAGE_KEY, show ? "1" : "0");
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 const DIFFICULTY_LABEL: Record<PracticeConfig["difficulty"], string> = {
   easy: "ง่าย",
@@ -101,11 +120,31 @@ export function DetectiveSession({
   const { playSound, stop: stopSpeech } = useAudio();
 
   const [phase, setPhase] = useState<"setup" | "playing">("setup");
+  const [showTranslation, setShowTranslation] = useState<boolean>(false);
+  const [prefLoaded, setPrefLoaded] = useState<boolean>(false);
   const [activeConfig, setActiveConfig] = useState<PracticeConfig>(() =>
     buildInitialConfig(tenseFilter, initialMode),
   );
   const [pool, setPool] = useState<DetectiveQuestion[]>([]);
   const [roundNonce, setRoundNonce] = useState(0);
+
+  useEffect(() => {
+    const stored = readStoredTranslationPref();
+    queueMicrotask(() => {
+      setShowTranslation(stored);
+      setActiveConfig((prev) => ({ ...prev, showTranslation: stored }));
+      setPrefLoaded(true);
+    });
+  }, []);
+
+  const toggleTranslation = useCallback(() => {
+    setShowTranslation((prev) => {
+      const next = !prev;
+      saveTranslationPref(next);
+      setActiveConfig((cfg) => ({ ...cfg, showTranslation: next }));
+      return next;
+    });
+  }, []);
 
   const [index, setIndex] = useState(0);
   const [tenseAnswer, setTenseAnswer] = useState("");
@@ -131,6 +170,10 @@ export function DetectiveSession({
       const nextPool =
         customPool ??
         selectQuestionsForConfig(config, wrongQuestionIds.detective);
+      if (typeof config.showTranslation === "boolean") {
+        setShowTranslation(config.showTranslation);
+        saveTranslationPref(config.showTranslation);
+      }
       setActiveConfig(config);
       setPool(nextPool);
       setRoundNonce((n) => n + 1);
@@ -244,7 +287,10 @@ export function DetectiveSession({
         return;
       }
       const lowerKey = event.key.toLowerCase();
-      if (lowerKey === "h") {
+      if (lowerKey === "t") {
+        event.preventDefault();
+        toggleTranslation();
+      } else if (lowerKey === "h") {
         event.preventDefault();
         setHint(true);
       } else if (event.key === "Enter") {
@@ -281,15 +327,17 @@ export function DetectiveSession({
     formAnswer,
     check,
     next,
+    toggleTranslation,
   ]);
 
   if (phase === "setup") {
     return (
       <PracticeSetup
+        key={prefLoaded ? "loaded" : "init"}
         mode="detective"
         questions={detectiveQuestions}
         wrongIds={wrongQuestionIds.detective}
-        initialConfig={activeConfig}
+        initialConfig={{ ...activeConfig, showTranslation }}
         onStart={(config) => startSession(config)}
       />
     );
@@ -348,20 +396,38 @@ export function DetectiveSession({
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setHint(true)}
-                disabled={hint}
-                className={cn(
-                  "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition",
-                  hint
-                    ? "cursor-default bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
-                    : "text-slate-500 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-400 dark:hover:bg-amber-500/15 dark:hover:text-amber-300",
-                )}
-              >
-                <Lightbulb size={14} />
-                <span>{hint ? "เปิดคำใบ้แล้ว" : "คำใบ้"}</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleTranslation}
+                  aria-pressed={showTranslation}
+                  title="สลับเปิด/ปิดคำแปลภาษาไทย (คีย์ลัด T)"
+                  className={cn(
+                    "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition",
+                    showTranslation
+                      ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200"
+                      : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white",
+                  )}
+                >
+                  <Languages size={14} />
+                  <span>{showTranslation ? "ซ่อนคำแปล" : "แสดงคำแปล"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setHint(true)}
+                  disabled={hint}
+                  className={cn(
+                    "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition",
+                    hint
+                      ? "cursor-default bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                      : "text-slate-500 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-400 dark:hover:bg-amber-500/15 dark:hover:text-amber-300",
+                  )}
+                >
+                  <Lightbulb size={14} />
+                  <span>{hint ? "เปิดคำใบ้แล้ว" : "คำใบ้"}</span>
+                </button>
+              </div>
             </div>
 
             {/* Single Clean Question Card */}
@@ -405,6 +471,11 @@ export function DetectiveSession({
                       );
                     })}
                   </div>
+                  {showTranslation && (
+                    <p className="animate-fade-in-up text-center text-sm font-medium text-indigo-700 dark:text-indigo-300">
+                      {question.translation}
+                    </p>
+                  )}
                   <SpeakButton
                     id={`detective-${question.id}`}
                     text={question.sentence}

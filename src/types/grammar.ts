@@ -46,6 +46,7 @@ export interface DetectiveQuestion {
   tenseId: TenseId;
   difficulty: Difficulty;
   sentence: string;
+  translation: string;
   targetVerb: string;
   correctVerbForm: VerbForm;
   clueWords: string[];

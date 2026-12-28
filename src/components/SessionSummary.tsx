@@ -17,6 +17,7 @@ export interface SessionResultItem {
 interface SessionSummaryProps {
   title: string;
   results: SessionResultItem[];
+  showDailyGoal?: boolean;
   onRetryAll: () => void;
   onRetryMistakes: () => void;
   onChangeSettings?: () => void;
@@ -25,6 +26,7 @@ interface SessionSummaryProps {
 export function SessionSummary({
   title,
   results,
+  showDailyGoal = true,
   onRetryAll,
   onRetryMistakes,
   onChangeSettings,
@@ -88,23 +90,25 @@ export function SessionSummary({
         </div>
 
         {/* Slim Daily Goal Bar */}
-        <div className="mt-4 w-full">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>เป้าหมายวันนี้</span>
-            <span className="font-bold text-slate-700 dark:text-slate-200">
-              {dailyGoalProgress.todayCount}/{dailyGoalProgress.goal} ข้อ
-              {dailyGoalProgress.completed ? " · ครบแล้ว" : ""}
-            </span>
+        {showDailyGoal && (
+          <div className="mt-4 w-full">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>เป้าหมายวันนี้</span>
+              <span className="font-bold text-slate-700 dark:text-slate-200">
+                {dailyGoalProgress.todayCount}/{dailyGoalProgress.goal} ข้อ
+                {dailyGoalProgress.completed ? " · ครบแล้ว" : ""}
+              </span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  dailyGoalProgress.completed ? "bg-emerald-500" : "bg-indigo-600"
+                }`}
+                style={{ width: `${dailyGoalProgress.pct}%` }}
+              />
+            </div>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                dailyGoalProgress.completed ? "bg-emerald-500" : "bg-indigo-600"
-              }`}
-              style={{ width: `${dailyGoalProgress.pct}%` }}
-            />
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Wrong Items List */}

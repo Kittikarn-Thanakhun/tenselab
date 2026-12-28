@@ -35,7 +35,31 @@ export const dailyGoalSchema = z.union([
   z.literal(20),
 ]);
 
+export const customVocabWordSchema = z.object({
+  id: z.string().min(1),
+  word: z.string().trim().min(1).max(80),
+  phonetic: z.string().trim().max(80).optional(),
+  partOfSpeech: z.enum(["noun", "verb", "adj", "adv", "phrase"]),
+  meaning: z.string().trim().min(1).max(160),
+  category: z.literal("custom"),
+  difficulty: z.enum(["easy", "medium", "hard"]),
+  example: z.string().trim().max(240).optional(),
+  exampleTranslation: z.string().trim().max(240).optional(),
+  isCustom: z.literal(true),
+});
+
+export const customVocabArraySchema = z.array(customVocabWordSchema);
+
+export const vocabStatsSchema = z.object({
+  totalAttempts: z.number().int().min(0),
+  totalCorrect: z.number().int().min(0),
+  wrongWordIds: z.array(z.string()),
+  masteredWordIds: z.array(z.string()),
+  lastPracticedDate: z.string().nullable(),
+});
+
 export type Attempt = z.infer<typeof attemptSchema>;
 export type StreakData = z.infer<typeof streakSchema>;
 export type DailyGoal = z.infer<typeof dailyGoalSchema>;
 export type AuthFormValues = z.infer<typeof authFormSchema>;
+export type StoredVocabStats = z.infer<typeof vocabStatsSchema>;

@@ -34,6 +34,12 @@ export function Footer() {
             เรียงประโยค
           </Link>
           <Link
+            href="/vocabulary"
+            className="transition hover:text-indigo-600 dark:hover:text-indigo-400"
+          >
+            ฝึกคำศัพท์
+          </Link>
+          <Link
             href="/guide"
             className="transition hover:text-indigo-600 dark:hover:text-indigo-400"
           >

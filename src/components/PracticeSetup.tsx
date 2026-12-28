@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  Languages,
   Shuffle,
   SlidersHorizontal,
   X,
@@ -32,6 +33,7 @@ export interface PracticeConfig {
   mistakesOnly: boolean;
   roundSize: number; // 6 | 12 | 0 (all)
   shuffleOrder: boolean;
+  showTranslation?: boolean;
 }
 
 interface QuestionSummary {
@@ -108,6 +110,9 @@ export function PracticeSetup({
   const [shuffleOrder, setShuffleOrder] = useState<boolean>(
     initialConfig.shuffleOrder,
   );
+  const [showTranslation, setShowTranslation] = useState<boolean>(
+    initialConfig.showTranslation ?? false,
+  );
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const selectedSet = useMemo(() => new Set(selectedTenses), [selectedTenses]);
@@ -177,6 +182,7 @@ export function PracticeSetup({
       mistakesOnly,
       roundSize,
       shuffleOrder,
+      ...(mode === "detective" ? { showTranslation } : {}),
     });
   };
 
@@ -314,6 +320,46 @@ export function PracticeSetup({
               : activeDiff.builderDesc}
           </p>
         </div>
+
+        {/* Detective-only Translation Preference Toggle */}
+        {mode === "detective" && (
+          <div className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5 dark:bg-slate-800/60">
+            <div className="flex items-center gap-2.5">
+              <Languages
+                size={16}
+                className="shrink-0 text-indigo-600 dark:text-indigo-400"
+              />
+              <div>
+                <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                  แสดงคำแปลโจทย์ภาษาไทย
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  สลับเปิด-ปิดได้ตลอดเวลาระหว่างทำข้อสอบ (คีย์ลัด T)
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showTranslation}
+              aria-label="แสดงคำแปลโจทย์ภาษาไทย"
+              onClick={() => setShowTranslation((v) => !v)}
+              className={cn(
+                "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors",
+                showTranslation
+                  ? "bg-indigo-600 dark:bg-indigo-500"
+                  : "bg-slate-300 dark:bg-slate-600",
+              )}
+            >
+              <span
+                className={cn(
+                  "inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform",
+                  showTranslation ? "translate-x-6" : "translate-x-1",
+                )}
+              />
+            </button>
+          </div>
+        )}
 
         {/* Empty State Helper */}
         {matchingQuestions.length === 0 && (
